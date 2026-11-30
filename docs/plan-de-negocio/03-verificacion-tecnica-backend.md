@@ -190,3 +190,86 @@ Para que esas consultas sean rapidas e indexables, la propuesta materializa el r
 
 Hoy es `estado objetivo`. Al desplegar y verificar, el diagrama ER sube de version (v8) con los campos nuevos
 y esta seccion pasa a `espejo del backend hoy`.
+
+## 6. Notificaciones en la app y por correo (`estado objetivo`)
+
+> Feature 010-notificaciones del front. Propuesta de backend registrada como BR-20 a BR-23 en
+> `specs/contract/backend-change-requests.md` del front, en estado `propuesta`: **sin autorización de edición,
+> compilación, migración ni despliegue**. Hoy el backend no tiene historial de avisos, tiempo real, correo
+> transaccional ni servicios en segundo plano (verificado en código el 23-nov-2026). Todo lo de esta sección es
+> `estado objetivo`.
+
+### 6.1 Qué se propone (BR-20 a BR-23)
+
+| BR | Qué cambia | Estado |
+|---|---|---|
+| BR-20 | Entidad `Notification` (destinatario, tipo, título, cuerpo, referencia, lectura, fecha) y endpoints bajo `/api/notifications`: listado paginado, contador de no leídas, marcar leída, marcar todas y eliminar. Limpieza diaria de las leídas (por defecto a los 90 días, configurable; **plazo por confirmar**) | propuesta |
+| BR-21 | Generar una notificación por destinatario, y su correo pendiente, en la misma transacción del cambio de negocio (pedidos, soporte, verificación, reseñas, registro) | propuesta |
+| BR-22 | Correo transaccional con Azure Communication Services Email: tabla de salida durable (`EmailOutbox`), envío en segundo plano con reintentos, plantillas en español y remitente configurable | propuesta |
+| BR-23 | Tiempo real con Azure SignalR Service: la campana del front se actualiza sin recargar | propuesta |
+
+Mecanismo decidido (29-nov-2026): la notificación y el correo pendiente se guardan **en la misma transacción** que
+la operación de negocio (tabla de salida en SQL, patrón *outbox*), así que no se pierden si la app se reinicia; un
+proceso en segundo plano envía el correo con reintentos. No se usa Service Bus: añadiría un recurso y un costo
+(Standard ≈ USD 10 al mes de base, fuente secundaria, por verificar) sin cerrar la ventana entre guardar y
+encolar, que solo cierra la fila en la misma transacción.
+
+### 6.2 Eventos, destinatarios y canales (`propuesta`)
+
+| Evento | Quién recibe | En la app | Correo |
+|---|---|---|---|
+| Pedido nuevo | Artesano | Sí | Sí |
+| Pedido confirmado (resumen del checkout) | Comprador | Sí | Sí (**por confirmar**) |
+| Pedido en preparación | Comprador | Sí | No |
+| Pedido enviado | Comprador | Sí | Sí |
+| Pedido entregado | Artesano | Sí | Sí |
+| Pedido cancelado | Artesano | Sí | Sí |
+| Verificación de artesano resuelta (aprobada o rechazada) | Artesano | Sí | Sí |
+| Artesano nuevo pendiente de verificación | Soporte | Sí | No |
+| Caso de soporte nuevo | Soporte | Sí | No |
+| Mensaje en un caso | La otra parte del caso | Sí | Sí |
+| Cambio de estado de un caso | Quien abrió el caso | Sí | Solo «Resuelto» |
+| Caso asignado | Agente asignado | Sí | No |
+| Reseña nueva | Artesano del producto | Sí | No |
+
+Verificación contra el código (29-nov-2026): cada punto coincide con un `Activity.Log` del backend de hoy, **salvo
+«mensaje en un caso»**, cuyo handler no registra actividad. Auditor y Contenido no reciben eventos hoy; la campana
+se monta igual en sus paneles para poder sumar eventos después.
+
+Bajo revisión, no incluidos arriba: correo de bienvenida (el registro no verifica el correo, así que podría usarse
+para enviar correo a terceros), confirmación al solicitante del caso y avisos al autor de su propia acción.
+
+### 6.3 Recursos de Azure que se crearían y su costo
+
+Fecha de consulta de precios: 29-nov-2026. Ningún precio es cotización; todos quedan `por verificar` con la
+calculadora de Azure.
+
+| Recurso | Para qué | Costo | Fuente |
+|---|---|---|---|
+| Azure SignalR Service | Tiempo real. Free solo para desarrollo (20 conexiones y 20.000 mensajes por día); con usuarios reales, Standard (1.000 conexiones y 1 millón de mensajes por día incluidos por unidad) | Free: USD 0. Standard: ≈ USD 49 al mes por unidad | Límites: Microsoft Learn y página de precios de Azure. El importe de Standard es de fuente secundaria (2022): la página oficial no mostró precios en la consulta |
+| Email Communication Services | Administra el dominio desde el que se envía | Sin cargo propio documentado; el cobro es por envío | Microsoft Learn |
+| Azure Communication Services (correo) | Envía los correos | USD 0,00025 por correo + USD 0,00012 por MB. Ejemplo propio: 1.000 correos de 0,2 MB ≈ USD 0,27 | Microsoft Learn («Email pricing»; las cifras son ilustrativas y pueden no ser las vigentes) |
+| Dominio propio para el remitente | Verificado con SPF y DKIM; requisito para correo a usuarios reales | **Por cotizar** (depende del registrador) | — |
+| App Service (existente) | Activar «Always On» para que no se duerman los procesos en segundo plano | Sin costo adicional en el plan actual | Plan B1 Linux confirmado por el usuario en el portal (29-nov-2026); B1 admite Always On |
+
+Límites de envío (condicionan el piloto):
+
+- **Dominio administrado por Azure** (`*.azurecomm.net`): 5 correos por minuto y 10 por hora por suscripción, **no
+  ampliable**; es solo para pruebas. Fuente: respuesta de personal de Microsoft en Microsoft Q&A, que remite a los
+  límites del servicio (consulta 29-nov-2026).
+- **Dominio propio**: 30 correos por minuto y 100 por hora por defecto, ampliable con solicitud. Fuente:
+  respuesta de un moderador voluntario en Microsoft Q&A (consulta 29-nov-2026); `por verificar`.
+
+Consecuencia: el correo de pedidos **no se activa para usuarios reales sin dominio propio verificado**. Mientras
+tanto se desarrolla con el dominio de pruebas.
+
+### 6.4 Pendientes de esta sección
+
+- Compra del dominio propio: el usuario lo está evaluando (29-nov-2026).
+- Desarrollo del sistema de notificaciones: **sin estimar** (no se inventan horas; se estima con autorización).
+- Los correos de pedido incluyen el correo de la contraparte (decidido por el usuario el 27-nov-2026, porque hoy no hay
+  otro canal para coordinar el pago directo). Comparte datos personales: validar con la asesoría legal (O10).
+- El plan real de App Service es B1; la tabla de costos de la web supone B2. Conciliar tras verificar precios.
+
+Hoy es `estado objetivo`. Al desplegar y verificar, esta sección pasa a `espejo del backend hoy` y el diagrama ER
+incorpora la entidad `Notification`.

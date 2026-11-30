@@ -86,6 +86,7 @@ interface Entidad {
           </p>
           <p style="color:#856404; font-size:0.85rem; line-height:1.55; max-width:640px; margin:14px auto 0; padding:10px 14px; background:#FDF3D6; border-radius:10px;">
             <strong>Estado objetivo:</strong> el rol <strong>Contenido</strong> administra las historias (antes a cargo de Soporte) y un nuevo módulo de anuncios. El backend que lo soporta todavía es propuesta, por eso sus entidades aparecen como objetivo y no como espejo del backend de hoy.
+            Lo mismo vale para <strong>Notification</strong> (notificaciones en la app y por correo, v9).
           </p>
           <p style="color:var(--mk-ink-soft); font-size:0.85rem; line-height:1.5; max-width:640px; margin:14px auto 0;">
             <strong>Convención:</strong> los nombres de entidades, tablas y campos están en inglés para que el esquema sea directamente usable por el equipo de desarrollo y por herramientas de ORM.
@@ -197,6 +198,30 @@ interface Entidad {
               <code style="background:var(--mk-paper-alt); padding:1px 5px; border-radius:4px; font-size:0.78rem;">(IsActive, SoldCount)</code>,
               <code style="background:var(--mk-paper-alt); padding:1px 5px; border-radius:4px; font-size:0.78rem;">(IsActive, CreatedAt)</code> y
               <code style="background:var(--mk-paper-alt); padding:1px 5px; border-radius:4px; font-size:0.78rem;">(IsActive, Category, SoldCount)</code>.
+            </p>
+          </div>
+
+          <div style="background:#fff; border-left:4px solid #6d3fae; border-radius:14px; padding:20px; box-shadow:0 2px 16px rgba(41,84,64,0.08); margin-top:14px;">
+            <h4 style="color:var(--mk-ink); font-weight:800; font-size:0.9rem; margin:0 0 8px;">v9 (propuesta, no existe hoy): notificaciones</h4>
+            <p style="color:#856404; background:#FDF3D6; border-radius:8px; padding:8px 12px; font-size:0.8rem; line-height:1.5; margin:0 0 10px;">
+              <strong>Estado objetivo.</strong> Propuesta registrada como BR-20 a BR-23 (feature 010), en estado de propuesta:
+              <strong>sin autorización de edición, migración ni despliegue</strong>. La v8 está reservada al descubrimiento del catálogo;
+              al desplegar y verificar, estos cambios se incorporan al diagrama y pasan a "en el demo hoy".
+            </p>
+            <p style="color:var(--mk-ink-soft); font-size:0.85rem; line-height:1.6; margin:0 0 8px;">
+              Se propone una tabla
+              <code style="background:var(--mk-paper-alt); padding:1px 5px; border-radius:4px; font-size:0.78rem;">Notification</code>
+              con una fila por destinatario y endpoints bajo
+              <code style="background:var(--mk-paper-alt); padding:1px 5px; border-radius:4px; font-size:0.78rem;">/api/notifications</code>
+              (listado paginado, no leídas, marcar leída, marcar todas y eliminar), más un canal en tiempo real con Azure SignalR Service
+              y correo transaccional con Azure Communication Services.
+            </p>
+            <p style="color:var(--mk-ink-soft); font-size:0.85rem; line-height:1.6; margin:0;">
+              Las notificaciones leídas se limpian a los 90 días (configurable, por confirmar); las no leídas se conservan. Los correos
+              pendientes se guardan en una tabla de salida
+              (<code style="background:var(--mk-paper-alt); padding:1px 5px; border-radius:4px; font-size:0.78rem;">EmailOutbox</code>)
+              dentro de la misma transacción que el pedido o el caso, para que no se pierdan. Eventos, destinatarios, recursos y
+              costos están en la sección de arquitectura y en el plan financiero.
             </p>
           </div>
         </section>
@@ -524,6 +549,13 @@ export class DatabaseDesignComponent {
     { nombre: 'Ad', icono: '📣', color: '#6d3fae', bg: '#F1EAFB', roles: ['Contenido', 'Comprador'], sincronia: 'objetivo',
       campos: ['Id : UUID (PK)', 'Title : text', 'ImageUrl : text', 'LinkUrl : text', 'IsActive : boolean', 'StartsAt / EndsAt : datetimeoffset? (vigencia)', 'FrequencyRule : text (p. ej. una vez por sesión)', 'CreatedAt / UpdatedAt / UpdatedBy : audit'],
       descripcion: 'ESTADO OBJETIVO: anuncio publicitario (imagen + enlace) que administra el rol Contenido y se muestra al comprador en un modal al aterrizar en la home, respetando vigencia y frecuencia. El recurso de backend (endpoint + almacenamiento de imagen) todavia es propuesta; no existe desplegado.' },
+    // --- Notificaciones (ESTADO OBJETIVO; BR-20 a BR-23, backend en propuesta) ---
+    { nombre: 'Notification', icono: '🔔', color: '#6d3fae', bg: '#F1EAFB', roles: ['Comprador', 'Artesano', 'Soporte', 'Auditor', 'Contenido'], sincronia: 'objetivo',
+      campos: ['Id : bigint (PK)', 'UserId : FK -> User (destinatario)', 'Type : text (código estable, p. ej. order.shipped)', 'Title : text', 'Body : text?', 'ReferenceType / ReferenceId : text? (a qué pedido, caso o verificación apunta)', 'IsRead : boolean', 'ReadAt : datetimeoffset?', 'CreatedAt : datetimeoffset'],
+      descripcion: 'ESTADO OBJETIVO: aviso para un usuario (una fila por destinatario) que alimenta la campana de la app y su historial. Se marca leída o se elimina; las leídas se limpian a los 90 días (configurable). El backend que lo soporta todavía es propuesta (BR-20 a BR-23); no existe desplegado.' },
+    { nombre: 'EmailOutbox', icono: '📤', color: '#6d3fae', bg: '#F1EAFB', roles: ['Soporte'], sincronia: 'objetivo',
+      campos: ['Id : bigint (PK)', 'NotificationId : FK? -> Notification', 'ToEmail / Subject : text', 'HtmlBody / TextBody : text', 'Status : Pending | Sent | Failed', 'Attempts : int', 'NextAttemptAt / LockedUntil : datetimeoffset?', 'LastError : text?', 'CreatedAt / SentAt : datetimeoffset'],
+      descripcion: 'ESTADO OBJETIVO: tabla técnica de salida de correo. Cada correo pendiente se guarda en la misma transacción que la operación de negocio, así no se pierde si la app se reinicia; un proceso en segundo plano lo envía con reintentos. Los fallos se consultan aquí. El backend que lo soporta todavía es propuesta (BR-22).' },
     // --- Propuesta para el piloto (NO existe en el backend hoy; requiere BR + autorización) ---
     { nombre: 'ArtisanPaymentMethod', icono: '💳', color: 'var(--mk-green-deep)', bg: '#E4EFE6', roles: ['Artesano'], sincronia: 'objetivo',
       campos: ['Id : UUID (PK)', 'ArtisanId : FK', 'Kind : directo (modelo B) | plataforma (modelo A)', 'Detail : text'],
