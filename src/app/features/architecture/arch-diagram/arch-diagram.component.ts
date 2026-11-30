@@ -50,6 +50,7 @@ export class ArchDiagramComponent {
     { icon: '❓', label: 'Sin verificar en ejecución: uso real de Blob Storage y hosting del front.' },
     { icon: '🧭', label: 'Propuesto: proveedor de identidad externo (Auth0) con MFA para soporte y auditor.' },
     { icon: '🧭', label: 'Propuesto: módulo de envíos con Servientrega (sin contrato ni cotización aún).' },
+    { icon: '🧭', label: 'Propuesto: notificaciones en la app en tiempo real (Azure SignalR Service) y por correo (Azure Communication Services, con dominio propio verificado). Backend sin autorización ni despliegue.' },
     { icon: '⏳', label: 'Futuro, no ejecutado: pasarela de pago para el modelo con cobro de la plataforma y envíos internacionales.' },
   ];
 }

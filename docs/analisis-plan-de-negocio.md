@@ -1125,14 +1125,18 @@ es una **posibilidad**, no el plan base.
 | Módulo de envíos (guía, rastreo, recaudo simulado en backend) | Única | 6,6 a 19,0 millones | Estimación propia: 120 a 200 h a COP 55.000 a 95.000 |
 | Infraestructura Azure | Recurrente | 4,7 a 9,6 millones al año | Tabla corregida de la propuesta (sin Media Services ni CDN Akamai, Front Door a USD 35): USD 124 a 253 al mes para 50 a 200 artesanos; precios de App Service y SQL sin verificar |
 | Auth0 Essentials (si el MFA lo exige) | Recurrente | 0 a 1,2 millones al año | USD 35 al mes |
+| Notificaciones: Azure SignalR Service (tiempo real) | Recurrente | 0 a 1,9 millones al año | Free (20 conexiones) en desarrollo; con usuarios reales, Standard ≈ USD 49 al mes por unidad × 12 × TRM 3.174,67 = COP 1,87 M. Importe de fuente secundaria (2022), **por verificar** (consulta 29-nov-2026; `03-verificacion-tecnica-backend.md` §6.3) |
+| Notificaciones: correo (Azure Communication Services) | Recurrente, por uso | Sin cotizar | USD 0,00025 por correo + USD 0,00012 por MB (Microsoft Learn, ilustrativo). Depende del volumen de pedidos, que no está estimado |
+| Notificaciones: dominio propio para el remitente | Recurrente | Por cotizar | Depende del registrador; requisito para enviar correo a usuarios reales (el dominio de pruebas de Azure permite 10 correos por hora) |
+| Notificaciones: desarrollo (historial, correo y tiempo real) | Única | Sin estimar | No hay estimación de horas; se calcula solo con autorización |
 | Servientrega (contrato, guías, recaudo) | Por definir | Sin cotización | O11 |
 | Asesoría legal (Términos, datos personales, modelo A) | Por definir | Sin cotización | O10 |
-| **Total cuantificable** | | **15,2 a 40,3 millones** | Más Servientrega y asesoría legal |
+| **Total cuantificable** | | **15,2 a 42,2 millones** | Más Servientrega, asesoría legal, correo por uso, dominio y desarrollo de notificaciones |
 
 Lectura:
 
 - El desarrollo se valora a costo de reposición. Si el equipo lo aporta en especie, la **necesidad de caja** baja
-  a infraestructura, licencias, asesoría legal y logística (~COP 4,7 a 10,8 millones más lo no cotizado).
+  a infraestructura, licencias, asesoría legal y logística (~COP 4,7 a 12,7 millones más lo no cotizado).
 - El patrocinio de USD 1.800 de la propuesta cubriría solo la infraestructura; no el desarrollo del piloto.
 - En el modelo B no entra comisión: el equilibrio depende solo del patrocinio y de las posibilidades de la tabla
   de ingresos.
@@ -1142,6 +1146,10 @@ Lectura:
 - Meta de patrocinio del primer año y quién la gestiona (sin cifra de referencia).
 - Si el desarrollo se aporta en especie o se paga.
 - Verificar con la calculadora de Azure los precios de App Service y SQL (la tabla ya no incluye servicios retirados).
+- **Contradicción:** el plan real de App Service es B1 Linux (confirmado por el usuario en el portal el 29-nov-2026);
+  este cuadro y la tabla de la web suponen B2 (USD 55). Conciliar tras verificar con la calculadora.
+- Verificar con la calculadora de Azure el precio de Azure SignalR Standard y las tarifas de correo (fila de
+  notificaciones); decidir si el piloto arranca en Standard o se queda en Free mientras haya pocas conexiones.
 - Cotizar Servientrega, Auth0 (MFA por rol) y al abogado.
 
 ### B5. Arquitectura: demo hoy y producción prevista
@@ -1169,6 +1177,10 @@ Lectura:
   contrato ni cotización (O11).
 - Wompi solo si algún artesano adopta el modelo A; envíos internacionales rotulados como fase futura no
   ejecutada.
+- Notificaciones (propuesta, feature 010 / BR-20 a BR-23): historial por usuario en la base de datos, tiempo
+  real con **Azure SignalR Service** y correo con **Azure Communication Services** sobre un dominio propio
+  verificado. El diagrama las muestra dentro de la API y como servicios de Azure. Recursos y costos en
+  `plan-de-negocio/03-verificacion-tecnica-backend.md` §6 y fila de B1.
 - Cualquier cambio de backend requiere autorización expresa y separada (editar, compilar, desplegar).
 
 ### B6. Cambios a la propuesta: lista y estado
@@ -1195,6 +1207,10 @@ auditoría remiten a 3.2.
 | C15 | `marketplace/` y assets | Retirar el prototipo tras rescatar 3.3; eliminar `logo-corazon.png` y `makicol-logo-header1.svg` | 3.3, 3.7 | Hecho |
 | C16 | Equipo | Añadir la sección de equipo | #22 | Pendiente: faltan datos del equipo |
 | C17 | `.gitignore` | Añadir `.nx` | 3.7 | Hecho |
+| C18 | `financial/cost-table` | Añadir Azure SignalR (Standard) y el correo por uso, rotulados como propuesta, con fuente y fecha | B1 | Hecho (29-nov-2026) |
+| C19 | `architecture` | Añadir notificaciones al diagrama de producción prevista y a las notas de estado | B5 | Hecho (29-nov-2026) |
+| C20 | `database-design` | Añadir la entidad `Notification` y la nota v9 como estado objetivo | `03` §6 | Hecho (29-nov-2026) |
+| C21 | `api-contract`, `product`, `financial` | Reglas de diseño del recurso y del hub; ficha de notificaciones; costos únicos del piloto | `03` §6 | Hecho (29-nov-2026) |
 
 **Orden sugerido si apruebas:** primero lo que corrige afirmaciones falsas o engañosas (C1, C4, C6, C9, C11,
 C13), luego lo cosmético y la limpieza (C3, C15, C17), y al final las secciones nuevas (C5, C16). C15 es

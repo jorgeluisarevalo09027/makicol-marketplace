@@ -88,5 +88,6 @@ export class ApiContractComponent {
     'Listados paginados.',
     'Roles: buyer, artisan, support y auditor.',
     'Propuesta (feature 007, no desplegada): endpoints publicos con degradacion en /api/discovery — vista personalizada con token de comprador, vista por defecto sin token, nunca 401.',
+    'Propuesta (feature 010, no desplegada): recurso /api/notifications (historial paginado del usuario autenticado, no leídas, marcar leída, marcar todas, eliminar) y hub en tiempo real /hubs/notifications autenticado con el mismo JWT.',
   ];
 }

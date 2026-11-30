@@ -320,7 +320,7 @@ export class FinancialComponent {
     {
       icon: '🧾',
       title: 'Costos únicos del piloto',
-      text: 'Además de la infraestructura: migración de autenticación, módulo de envíos, asesoría legal y contrato de transporte. Rangos y supuestos en el análisis del plan de negocio.'
+      text: 'Además de la infraestructura: migración de autenticación, módulo de envíos, sistema de notificaciones (sin estimar), asesoría legal y contrato de transporte. Rangos y supuestos en el análisis del plan de negocio.'
     },
   ];
 

@@ -7,7 +7,11 @@ interface AzureService {
   baseCost: number;
   scaledCost: number;
   description: string;
-  category: 'compute' | 'data' | 'delivery' | 'security';
+  category: 'compute' | 'data' | 'delivery' | 'security' | 'messaging';
+  /** Estado objetivo (propuesta, no existe hoy). Se rotula en la tabla. */
+  objetivo?: boolean;
+  /** Costo por uso sin volumen estimado: se muestra este texto y no suma al total. */
+  variable?: string;
 }
 
 @Component({
@@ -23,7 +27,7 @@ interface AzureService {
       <div class="px-6 py-5 border-b border-slate-700/50 flex items-center justify-between">
         <div>
           <h3 class="text-white font-bold text-lg">Infraestructura Azure — Marketplace</h3>
-          <p class="text-slate-400 text-sm mt-0.5">Costos mensuales estimados por servicio (USD). Estimaciones propias sin cotización vigente; verificar en la calculadora de Azure.</p>
+          <p class="text-slate-400 text-sm mt-0.5">Costos mensuales estimados por servicio (USD). Estimaciones propias sin cotización vigente; verificar en la calculadora de Azure. Las filas con la etiqueta «Propuesta» son estado objetivo: aún no existen.</p>
         </div>
         <div class="flex gap-2">
           <span class="px-2.5 py-1 rounded-lg bg-slate-700/50 text-slate-400 text-xs">Base</span>
@@ -48,7 +52,12 @@ interface AzureService {
           <div class="col-span-5 flex items-center gap-3">
             <span class="text-xl">{{ service.icon }}</span>
             <div>
-              <div class="text-white text-sm font-medium">{{ service.name }}</div>
+              <div class="text-white text-sm font-medium">
+                {{ service.name }}
+                @if (service.objetivo) {
+                  <span class="ml-1.5 px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/25">Propuesta</span>
+                }
+              </div>
               <div class="text-slate-500 text-xs">{{ service.description }}</div>
             </div>
           </div>
@@ -58,12 +67,18 @@ interface AzureService {
               {{ service.tier }}
             </span>
           </div>
-          <div class="col-span-2 text-right">
-            <span class="text-slate-400 text-sm font-mono">\${{ service.baseCost }}</span>
-          </div>
-          <div class="col-span-2 text-right">
-            <span class="text-sky-400 text-sm font-mono font-semibold">\${{ service.scaledCost }}</span>
-          </div>
+          @if (service.variable) {
+            <div class="col-span-4 text-right">
+              <span class="text-slate-400 text-xs font-mono">{{ service.variable }}</span>
+            </div>
+          } @else {
+            <div class="col-span-2 text-right">
+              <span class="text-slate-400 text-sm font-mono">\${{ service.baseCost }}</span>
+            </div>
+            <div class="col-span-2 text-right">
+              <span class="text-sky-400 text-sm font-mono font-semibold">\${{ service.scaledCost }}</span>
+            </div>
+          }
         </div>
       }
       </div>
@@ -73,7 +88,7 @@ interface AzureService {
         <div class="flex items-center justify-between">
           <div>
             <span class="text-white font-bold text-base">Total Mensual Estimado</span>
-            <p class="text-slate-400 text-xs mt-0.5">Sin incluir tráfico de excepciones</p>
+            <p class="text-slate-400 text-xs mt-0.5">Sin incluir tráfico de excepciones ni el correo por uso</p>
           </div>
           <div class="flex items-center gap-6">
             <div class="text-center">
@@ -87,6 +102,17 @@ interface AzureService {
             </div>
           </div>
         </div>
+      </div>
+
+      <div class="px-6 py-4 border-t border-slate-800/50">
+        <p class="text-slate-500 text-xs leading-relaxed">
+          Notificaciones (propuesta): Azure SignalR Standard ≈ USD 49 al mes por unidad (1.000 conexiones simultáneas); en
+          desarrollo basta el nivel Free (20 conexiones). El correo cobra USD 0,00025 por correo más USD 0,00012 por MB
+          (≈ USD 0,27 por cada 1.000 correos de 0,2 MB) y exige un dominio propio verificado para usuarios reales.
+          Fuentes: Microsoft Learn y la página de precios de Azure, consultadas el 29-nov-2026; el importe de SignalR
+          Standard es de fuente secundaria (2022) y queda por verificar. Detalle:
+          <span class="font-mono text-slate-400">docs/plan-de-negocio/03-verificacion-tecnica-backend.md §6</span>.
+        </p>
       </div>
     </div>
   `
@@ -131,6 +157,27 @@ export class CostTableComponent {
       description: 'Hosting del front Angular: SSL, CDN y distribución global incluidos',
       category: 'delivery'
     },
+    {
+      name: 'Azure SignalR Service',
+      tier: 'Standard (1 unidad)',
+      icon: '🔔',
+      baseCost: 49,
+      scaledCost: 49,
+      description: 'Avisos en tiempo real (campana). 1 unidad = 1.000 conexiones simultáneas; Free (20) solo en desarrollo',
+      category: 'messaging',
+      objetivo: true
+    },
+    {
+      name: 'Azure Communication Services · Correo',
+      tier: 'Pago por uso',
+      icon: '✉️',
+      baseCost: 0,
+      scaledCost: 0,
+      variable: 'por uso · sin volumen estimado',
+      description: 'Correo transaccional: USD 0,00025 por correo + USD 0,00012 por MB. Requiere dominio propio',
+      category: 'messaging',
+      objetivo: true
+    },
   ]);
 
   baseTotal = computed(() => this.services().reduce((sum, s) => sum + s.baseCost, 0));
@@ -142,6 +189,7 @@ export class CostTableComponent {
       data: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25',
       delivery: 'bg-amber-500/15 text-amber-400 border border-amber-500/25',
       security: 'bg-rose-500/15 text-rose-400 border border-rose-500/25',
+      messaging: 'bg-violet-500/15 text-violet-400 border border-violet-500/25',
     };
     return map[category] ?? 'bg-slate-100 text-slate-600 border border-slate-200';
   }

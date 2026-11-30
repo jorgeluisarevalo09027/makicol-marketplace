@@ -20,10 +20,13 @@ rectangle "API (ASP.NET Core)" as API #E4EFE6 {
   rectangle "Núcleo actual\npedidos, catálogo, soporte, auditoría" as CORE #E4EFE6
   rectangle "Módulo de envíos (nuevo)\nguía PDF, rastreo, recaudo\n(simulado primero)" as SHIP #E4EFE6
   rectangle "Validación de tokens\nJWKS del proveedor" as JWT #E4EFE6
+  rectangle "Notificaciones (nuevo)\nhistorial por usuario,\navisos por evento y cola de correo" as NOTIF #E4EFE6
 }
 
 database "SQL Server" as DB #E4EFE6
 cloud "Blob Storage" as BLOB #E4EFE6
+cloud "Azure SignalR Service\n(propuesto: tiempo real)" as SIGR #F2F2F2
+cloud "Azure Communication Services\nCorreo (propuesto, dominio\npropio verificado)" as ACS #F2F2F2
 cloud "Servientrega\n(contrato de la plataforma,\nsin firmar)" as SRV #F2F2F2
 
 rectangle "Pasarela de pago (Wompi)\nsolo modelo A, a futuro" as PAY #F2F2F2
@@ -36,6 +39,11 @@ JWT --> CORE
 CORE --> DB
 CORE --> BLOB
 CORE --> SHIP
+CORE --> NOTIF : eventos de negocio
+NOTIF --> DB : historial
+NOTIF ..> SIGR : aviso en vivo
+SIGR ..> FE : WebSocket
+NOTIF ..> ACS : correo
 SHIP ..> SRV : guía, rastreo, recaudo
 CORE ..> PAY
 SHIP ..> INTL
@@ -43,5 +51,11 @@ SHIP ..> INTL
 note bottom of SRV
   Planteamiento basado en información pública (O11):
   sin contrato ni cotización de Servientrega.
+end note
+
+note bottom of ACS
+  Notificaciones: BR-20 a BR-23, sin autorización
+  de backend. El dominio de pruebas de Azure
+  (10 correos por hora) no sirve para usuarios reales.
 end note
 @enduml

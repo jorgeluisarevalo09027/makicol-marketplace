@@ -46,6 +46,19 @@ import { Component } from '@angular/core';
           </div>
         </div>
 
+        <!-- Notificaciones (estado objetivo) -->
+        <div class="mk-card mk-card--accent" style="margin-bottom:2.5rem; border-left-color:var(--mk-green-deep);">
+          <div style="display:flex; gap:0.75rem; align-items:flex-start;">
+            <span class="mk-badge mk-badge--target" style="flex-shrink:0;">estado objetivo</span>
+            <p style="color:var(--mk-ink-soft); font-size:0.88rem; line-height:1.6; margin:0;">
+              <strong>Notificaciones:</strong> una campana en cada panel avisa en tiempo real de un pedido nuevo, un envío,
+              la respuesta de soporte o el resultado de una verificación, con historial y enlace al detalle; los eventos
+              críticos también llegan por correo. El backend que lo soporta todavía es propuesta, por eso el demo
+              desplegado no tiene avisos y esta función se presenta como estado objetivo.
+            </p>
+          </div>
+        </div>
+
         <!-- Qué hace el demo -->
         <div class="mk-card">
           <h3 style="font-family:var(--font-brand); font-weight:800; color:var(--mk-green-deep); font-size:1.1rem; margin:0 0 1rem;">

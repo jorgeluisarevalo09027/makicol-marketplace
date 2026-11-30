@@ -54,6 +54,7 @@
 | Valoración del trabajo (COP $50–95 M) | `valoracion-trabajo-realizado.md` | §12 Plan financiero | verificado (con disclaimers); **incorporada en la web** en la sección financiera (`financial`): rango recomendado, triangulación de los 3 métodos, inventario medido y disclaimer | no aplica |
 | Costos de infraestructura Azure (simulador) | financial (prototipo) | §12 Plan financiero | verificado y corregido (ver `03`) | espejo del backend hoy (Static Web Apps + App Service + SQL + Blob) |
 | Descubrimiento del catálogo (3 endpoints + rating materializado) | BR-15, BR-16; feature 007; `03-verificacion-tecnica-backend.md` §5 | §7 Producto, §13 Apéndice base de datos | borrador | estado objetivo |
+| Notificaciones en la app y por correo (Azure SignalR, Azure Communication Services, costos) | BR-20 a BR-23; feature 010; `03-verificacion-tecnica-backend.md` §6; `analisis-plan-de-negocio.md` B1 y B5 | §7 Producto, §12 Plan financiero, §13 Apéndices (arquitectura y base de datos) | borrador | estado objetivo |
 
 ## Lo que la web ya tiene vs. la estructura objetivo
 
@@ -96,6 +97,12 @@ Completadas el 26-oct-2026 (detalle en `03-verificacion-tecnica-backend.md`):
    `/api/discovery` y rating materializado + índices. Editado y compilado en una rama de feature del
    backend; **sin migrar ni desplegar**. Detalle en `03-verificacion-tecnica-backend.md` §5. Al desplegar
    y verificar pasa a `espejo del backend hoy` y el ER sube a v8.
+6. **Notificaciones en la app y por correo** (`estado objetivo`, feature 010 / BR-20 a BR-23) — historial por
+   usuario, tiempo real con Azure SignalR y correo con Azure Communication Services. Backend en `propuesta`,
+   **sin autorización de edición ni despliegue**. Detalle, recursos de Azure y costos en
+   `03-verificacion-tecnica-backend.md` §6 y en `analisis-plan-de-negocio.md` B1 y B5. La entidad `Notification`
+   se muestra como v9 (la v8 está reservada al descubrimiento); al desplegar y verificar pasa a
+   `espejo del backend hoy`.
 
 Correcciones de la web derivadas de la verificación (para el paso 3):
 - Fichas de `database-design`: renombrar a los nombres reales del backend y retirar/rotular el relato de Feria.
