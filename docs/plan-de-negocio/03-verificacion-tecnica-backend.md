@@ -96,7 +96,7 @@ sincronizada**: no duplica el contrato, enlaza al Swagger real y declara reglas 
 - Rutas bajo `/api/...` sin prefijo `makicol` (`[Route("api/orders")]`, `[Route("api/products")]`, `[Route("api/auth")]`).
 - Listados paginados (`PagedResult<T>` con `page`/`pageSize`).
 - Estados como objeto id + nombre, desde tablas de catálogo.
-- Cuatro roles: `buyer`, `artisan`, `support`, `auditor` (`Roles` en `Identity.cs`).
+- Cinco roles: `buyer`, `artisan`, `support`, `auditor` y `content` (`Roles` en `Identity.cs`; `content` desde la feature 008, BR-17).
 - Autenticación: JWT propio (emisor, audiencia, vigencia validados en `Program.cs`), rate limiting por IP en
   `login` y `refresh` (`auth-login`), CORS cerrado por defecto fuera de Development.
 

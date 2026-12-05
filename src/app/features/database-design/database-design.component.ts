@@ -85,8 +85,8 @@ interface Entidad {
             base para construir la persistencia real cuando el prototipo pase a producción.
           </p>
           <p style="color:#856404; font-size:0.85rem; line-height:1.55; max-width:640px; margin:14px auto 0; padding:10px 14px; background:#FDF3D6; border-radius:10px;">
-            <strong>Estado objetivo:</strong> el rol <strong>Contenido</strong> administra las historias (antes a cargo de Soporte) y un nuevo módulo de anuncios. El backend que lo soporta todavía es propuesta, por eso sus entidades aparecen como objetivo y no como espejo del backend de hoy.
-            Lo mismo vale para <strong>Notification</strong> (notificaciones en la app y por correo, v9).
+            <strong>Rol Contenido (desplegado, feature 008):</strong> administra las historias (antes a cargo de Soporte) y los anuncios; sus entidades (<code>Story</code>, <code>StoryImage</code> y <code>Ad</code>) son espejo del backend de hoy.
+            <strong>Estado objetivo:</strong> <strong>Notification</strong> y <strong>EmailOutbox</strong> (notificaciones en la app y por correo, v9): el código ya está en el backend, pero su migración y despliegue se confirman con la tarea 18 de la feature 010.
           </p>
           <p style="color:var(--mk-ink-soft); font-size:0.85rem; line-height:1.5; max-width:640px; margin:14px auto 0;">
             <strong>Convención:</strong> los nombres de entidades, tablas y campos están en inglés para que el esquema sea directamente usable por el equipo de desarrollo y por herramientas de ORM.
@@ -524,12 +524,12 @@ export class DatabaseDesignComponent {
     { nombre: 'ArtisanVerificationStatusTransition', icono: '🔀', color: '#8a6040', bg: '#FBF3E9', roles: ['Soporte'], sincronia: 'hoy',
       campos: ['FromStatusId : FK (PK)', 'ToStatusId : FK (PK)', 'AllowedRole : support | system'],
       descripcion: 'Saltos válidos entre estados de verificación del artesano (Pendiente → Verificado / Rechazado).' },
-    { nombre: 'Story', icono: '📖', color: '#6d3fae', bg: '#F1EAFB', roles: ['Contenido', 'Comprador'], sincronia: 'objetivo',
+    { nombre: 'Story', icono: '📖', color: '#6d3fae', bg: '#F1EAFB', roles: ['Contenido', 'Comprador'], sincronia: 'hoy',
       campos: ['Id : UUID (PK)', 'Title / Region / Summary : text', 'CoverImageId : UUID?', 'Content : json (árbol de bloques, nunca HTML)', 'SchemaVersion : int', 'AuthorId : UUID?', 'CreatedAt / UpdatedAt'],
-      descripcion: 'ESTADO OBJETIVO: historia editorial. La entidad ya existe en el backend de hoy, pero su administracion pasa de Soporte al nuevo rol Contenido; ese cambio de autorizacion todavia es propuesta (no desplegado). Gestionada ahora por Contenido. Da identidad y relato al artesano/región; el contenido es un árbol de bloques en JSON.' },
+      descripcion: 'Historia editorial. Existe desde la feature 003; desde la feature 008 la administra el rol Contenido (antes Soporte; BR-18 aplicada). Da identidad y relato al artesano/región; el contenido es un árbol de bloques en JSON.' },
     { nombre: 'StoryImage', icono: '🖼️', color: '#6d3fae', bg: '#F1EAFB', roles: ['Contenido'], sincronia: 'objetivo',
       campos: ['Id : UUID (PK)', 'StoryId : FK', 'Url : text', 'Width / Height : int', 'ContentType : text', 'SizeBytes : bigint', 'CreatedAt : datetimeoffset'],
-      descripcion: 'ESTADO OBJETIVO: imagen de una historia, ahora bajo el rol Contenido (antes Soporte). El tamaño y la alineación se definen en el bloque dentro del JSON, no aquí.' },
+      descripcion: 'Imagen de una historia, bajo el rol Contenido (antes Soporte). El tamaño y la alineación se definen en el bloque dentro del JSON, no aquí.' },
     { nombre: 'InternationalShipment', icono: '✈️', color: '#B08900', bg: '#FDF6E3', roles: ['Artesano', 'Auditor'], sincronia: 'hoy',
       campos: ['Id : UUID (PK)', 'OrderId : FK (unique)', 'StatusId : FK -> InternationalShipmentStatus', 'Courier / TrackingNumber / CertificateOfOriginRef : text', 'CreatedAt / UpdatedAt / UpdatedBy : audit'],
       descripcion: 'Entidad de SOLO LECTURA: existe en el modelo pero no hay endpoints para crearla ni avanzarla. El envío internacional es fase futura (no ejecutada).' },
@@ -545,10 +545,10 @@ export class DatabaseDesignComponent {
     { nombre: 'MonthlyMetric', icono: '📈', color: '#6d3fae', bg: '#F1EAFB', roles: ['Auditor'], sincronia: 'hoy',
       campos: ['Month : date (PK)', 'Gmv : numeric(18,2)', 'CompletedOrders : int', 'TotalCases : int'],
       descripcion: 'Agregado mensual para el Auditor; se recalcula sobre Order y SupportCase, no es transaccional.' },
-    // --- Rol Contenido: anuncios publicitarios (ESTADO OBJETIVO; backend en propuesta) ---
-    { nombre: 'Ad', icono: '📣', color: '#6d3fae', bg: '#F1EAFB', roles: ['Contenido', 'Comprador'], sincronia: 'objetivo',
-      campos: ['Id : UUID (PK)', 'Title : text', 'ImageUrl : text', 'LinkUrl : text', 'IsActive : boolean', 'StartsAt / EndsAt : datetimeoffset? (vigencia)', 'FrequencyRule : text (p. ej. una vez por sesión)', 'CreatedAt / UpdatedAt / UpdatedBy : audit'],
-      descripcion: 'ESTADO OBJETIVO: anuncio publicitario (imagen + enlace) que administra el rol Contenido y se muestra al comprador en un modal al aterrizar en la home, respetando vigencia y frecuencia. El recurso de backend (endpoint + almacenamiento de imagen) todavia es propuesta; no existe desplegado.' },
+    // --- Rol Contenido: anuncios publicitarios (desplegado, feature 008; BR-19 aplicada) ---
+    { nombre: 'Ad', icono: '📣', color: '#6d3fae', bg: '#F1EAFB', roles: ['Contenido', 'Comprador'], sincronia: 'hoy',
+      campos: ['Id : UUID (PK)', 'Title : text (nombre interno de la campaña)', 'ImageUrl : text', 'Href : text? (enlace de destino)', 'Placement : text (por ahora solo home)', 'IsActive : boolean', 'StartsAt / EndsAt : datetimeoffset (vigencia)', 'Frequency : text (regla que interpreta el front, p. ej. once-per-session)', 'CreatedAt / UpdatedAt : datetimeoffset', 'UpdatedBy : UUID?'],
+      descripcion: 'Anuncio publicitario (imagen + enlace) que administra el rol Contenido y se muestra al comprador en un modal al aterrizar en la home, respetando vigencia y frecuencia. El backend solo guarda la regla de frecuencia; la interpreta el front.' },
     // --- Notificaciones (ESTADO OBJETIVO; BR-20 a BR-23, backend en propuesta) ---
     { nombre: 'Notification', icono: '🔔', color: '#6d3fae', bg: '#F1EAFB', roles: ['Comprador', 'Artesano', 'Soporte', 'Auditor', 'Contenido'], sincronia: 'objetivo',
       campos: ['Id : bigint (PK)', 'UserId : FK -> User (destinatario)', 'Type : text (código estable, p. ej. order.shipped)', 'Title : text', 'Body : text?', 'ReferenceType / ReferenceId : text? (a qué pedido, caso o verificación apunta)', 'IsRead : boolean', 'ReadAt : datetimeoffset?', 'CreatedAt : datetimeoffset'],

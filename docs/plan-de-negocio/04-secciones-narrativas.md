@@ -36,7 +36,7 @@ puntuales y locales.
 
 ### La solución (propuesta)
 
-Makicol es un marketplace de artesanías colombianas con cuatro roles (comprador, artesano, soporte, auditor) y
+Makicol es un marketplace de artesanías colombianas con cinco roles (comprador, artesano, soporte, auditor y contenido) y
 un área pública, que:
 
 - Da a cada artesano una **vitrina con su historia** (el backend ya tiene contenido editorial: `Story`).
@@ -93,7 +93,7 @@ posterior (§11).
 
 - **Modelo B sin comisión** al arranque: el artesano conserva su margen (decidido).
 - **Relato e identidad** del creador integrados (contenido editorial `Story` ya en el backend).
-- **Nivel de producto construido y verificable**: cuatro roles, soporte, auditoría, trazabilidad
+- **Nivel de producto construido y verificable**: cinco roles, soporte, auditoría, trazabilidad
   (`ActivityLog`), design system propio (ver valoración y `03`).
 - **Enfoque regional (Caribe)** como punto de partida, frente a plataformas nacionales genéricas (pendiente de
   confirmar el foco).
