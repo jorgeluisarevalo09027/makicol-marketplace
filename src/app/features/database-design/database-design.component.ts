@@ -224,12 +224,25 @@ interface Entidad {
               costos están en la sección de arquitectura y en el plan financiero.
             </p>
           </div>
+          <div style="background:#fff; border-left:4px solid #B08900; border-radius:14px; padding:20px; box-shadow:0 2px 16px rgba(41,84,64,0.08); margin-top:14px;">
+            <h4 style="color:var(--mk-ink); font-weight:800; font-size:0.9rem; margin:0 0 8px;">v10 (estado objetivo): verificación del correo del comprador</h4>
+            <p style="color:#856404; background:#FDF3D6; border-radius:8px; padding:8px 12px; font-size:0.8rem; line-height:1.5; margin:0 0 10px;">
+              <strong>Estado objetivo.</strong> Hoy el registro no verifica el correo: cualquiera puede crear una cuenta de comprador con el correo de otra persona.
+              El cambio está registrado como BR-25 (feature 012), con el código del backend escrito y probado en local, <strong>sin migrar la base de Azure ni desplegar</strong>.
+            </p>
+            <p style="color:var(--mk-ink-soft); font-size:0.85rem; line-height:1.6; margin:0;">
+              Se añade <code style="background:var(--mk-paper-alt); padding:1px 5px; border-radius:4px; font-size:0.78rem;">User.EmailVerifiedAt</code> y la tabla
+              <code style="background:var(--mk-paper-alt); padding:1px 5px; border-radius:4px; font-size:0.78rem;">EmailVerificationToken</code>, que guarda solo el hash del enlace (vence a las 24 horas y se usa una vez).
+              Al registrarse, el comprador recibe el enlace por correo; al confirmarlo recibe la bienvenida. Mientras no confirme, no puede pagar
+              (interruptor apagado hasta tener dominio de correo propio). Los usuarios que ya existen quedan verificados.
+            </p>
+          </div>
         </section>
 
         <!-- Diagrama -->
         <section>
           <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
-            <span style="color:var(--mk-green-deep); font-size:0.75rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em;">📊 Diagrama entidad-relación (v7: demo hoy y propuesta del piloto)</span>
+            <span style="color:var(--mk-green-deep); font-size:0.75rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em;">📊 Diagrama entidad-relación (v10: demo hoy, código sin desplegar y propuesta del piloto)</span>
             <button (click)="abrirModal()"
                     style="display:inline-flex; align-items:center; gap:6px; background:var(--mk-green-deep); color:#fff; border:none; border-radius:8px; padding:9px 16px; font-size:0.8rem; font-weight:700; cursor:pointer;">
               <span class="material-symbols-outlined" style="font-size:1.1rem;">fullscreen</span>
@@ -237,7 +250,7 @@ interface Entidad {
             </button>
           </div>
           <div style="background:#fff; border-radius:14px; padding:16px; box-shadow:0 2px 16px rgba(41,84,64,0.08); overflow-x:auto; text-align:center;">
-            <img src="/assets/makicol-er-diagram-v7.svg" alt="Diagrama entidad-relación Makicol v7: 29 tablas del demo y propuesta de envíos y medios de pago" style="max-width:100%; height:auto;">
+            <img src="/assets/makicol-er-diagram-v10.svg" alt="Diagrama entidad-relación Makicol v10: 31 tablas del backend (28 desplegadas y 3 con código sin desplegar) y propuesta de envíos y medios de pago" style="max-width:100%; height:auto;">
           </div>
         </section>
 
@@ -465,7 +478,7 @@ export class DatabaseDesignComponent {
   // Nombres de tabla reales: sin prefijo Mk, esquema dbo. sincronia:'hoy' = existe en el backend.
   entidades: Entidad[] = [
     { nombre: 'User', icono: '👤', color: '#003893', bg: '#EAF1FC', roles: ['Comprador', 'Artesano', 'Soporte', 'Auditor', 'Contenido'], sincronia: 'hoy',
-      campos: ['Id : UUID (PK)', 'Name : text', 'Email : text (unique)', 'PasswordHash : text', 'Role : buyer | artisan | support | auditor | content', 'Language : text (es, en...)', 'RegistrationDate : date', 'CreatedAt / UpdatedAt / UpdatedBy : audit'],
+      campos: ['Id : UUID (PK)', 'Name : text', 'Email : text (unique)', 'PasswordHash : text', 'Role : buyer | artisan | support | auditor | content', 'Language : text (es, en...)', 'RegistrationDate : date', 'EmailVerifiedAt : datetimeoffset? (v10, estado objetivo: BR-25)', 'CreatedAt / UpdatedAt / UpdatedBy : audit'],
       descripcion: 'Cuenta base compartida por los 5 roles; el rol determina qué perfil extendido tiene (BuyerProfile, ArtisanProfile o SupportAgent). Auditor y Contenido no tienen perfil extendido.' },
     { nombre: 'RefreshToken', icono: '🔑', color: '#003893', bg: '#EAF1FC', roles: ['Comprador', 'Artesano', 'Soporte', 'Auditor', 'Contenido'], sincronia: 'hoy',
       campos: ['Id : UUID (PK)', 'UserId : FK -> User', 'Token : text (unique)', 'ExpiresAt : datetimeoffset', 'IsRevoked : boolean', 'CreatedAt : datetimeoffset'],
@@ -557,6 +570,10 @@ export class DatabaseDesignComponent {
       campos: ['Id : UUID (PK)', 'UserId : UUID (destinatario; sin FK)', 'Template : text (clave de plantilla, p. ej. order.shipped)', 'ModelJson : json (datos de la plantilla)', 'Status : pending | sent | failed', 'Attempts : int', 'NextAttemptAt : datetimeoffset', 'LockedUntil : datetimeoffset?', 'LastError : text?', 'CreatedAt : datetimeoffset', 'SentAt : datetimeoffset?'],
       descripcion: 'ESTADO OBJETIVO: tabla técnica de salida de correo. Cada correo pendiente guarda su plantilla y sus datos (Template y ModelJson) en la misma transacción que la operación de negocio, así no se pierde si la app se reinicia; un proceso en segundo plano lo renderiza con el correo actual del destinatario y lo envía con reintentos. Los fallos se consultan aquí. El código del backend (BR-22) ya está integrado; su despliegue se confirma con la tarea 18 de la feature 010.' },
     // --- Propuesta para el piloto (NO existe en el backend hoy; requiere BR + autorización) ---
+    // --- Verificación de correo (ESTADO OBJETIVO; feature 012, BR-25) ---
+    { nombre: 'EmailVerificationToken', icono: '✉', color: '#003893', bg: '#EAF1FC', roles: ['Comprador'], sincronia: 'objetivo',
+      campos: ['Id : UUID (PK)', 'UserId : FK -> User', 'TokenHash : text (SHA-256 hex, unique)', 'ExpiresAt : datetimeoffset (24 h)', 'ConsumedAt : datetimeoffset?', 'CreatedAt : datetimeoffset'],
+      descripcion: 'ESTADO OBJETIVO: token de un solo uso para verificar el correo del comprador. Solo se guarda el hash; el valor viaja en el enlace del correo. Hoy el registro no verifica el correo; con BR-25 el comprador sin verificar no podrá pagar. Código escrito y probado en local, sin desplegar.' },
     { nombre: 'ArtisanPaymentMethod', icono: '💳', color: 'var(--mk-green-deep)', bg: '#E4EFE6', roles: ['Artesano'], sincronia: 'objetivo',
       campos: ['Id : UUID (PK)', 'ArtisanId : FK', 'Kind : directo (modelo B) | plataforma (modelo A)', 'Detail : text'],
       descripcion: 'PROPUESTA: lista de medios aceptados por artesano y su modelo (B directo / A por la plataforma). Hoy el perfil guarda un solo PaymentMethod; esto no existe.' },

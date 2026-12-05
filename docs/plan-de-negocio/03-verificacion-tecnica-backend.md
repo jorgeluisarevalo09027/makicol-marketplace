@@ -236,7 +236,7 @@ Verificación contra el código (29-nov-2026): cada punto coincide con un `Activ
 «mensaje en un caso»**, cuyo handler no registra actividad. Auditor y Contenido no reciben eventos hoy; la campana
 se monta igual en sus paneles para poder sumar eventos después.
 
-Bajo revisión, no incluidos arriba: correo de bienvenida (el registro no verifica el correo, así que podría usarse
+Actualización 05-dic-2026 (`estado objetivo`, feature 012 / BR-25): el correo de bienvenida sale al verificar el correo; el registro de comprador envía antes un enlace de verificación de un solo uso. Código escrito y probado en local, sin desplegar. Texto original: correo de bienvenida (el registro no verifica el correo, así que podría usarse
 para enviar correo a terceros), confirmación al solicitante del caso y avisos al autor de su propia acción.
 
 ### 6.3 Recursos de Azure que se crearían y su costo
