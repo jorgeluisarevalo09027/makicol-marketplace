@@ -65,6 +65,6 @@ export class ProblemSolutionComponent {
     'Una vitrina con la historia de cada artesano: el backend ya gestiona contenido editorial.',
     'Modelo B directo: el comprador paga al artesano; la plataforma registra el pedido y su estado.',
     'Sin comisión al arranque; la financiación base es el patrocinio.',
-    'Producto ya construido: demo funcional con cuatro roles y backend propio en Azure.',
+    'Producto ya construido: demo funcional con cinco roles y backend propio en Azure.',
   ];
 }

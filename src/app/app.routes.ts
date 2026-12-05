@@ -18,7 +18,7 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/backoffice-evaluation/backoffice-evaluation.component').then(m => m.BackofficeEvaluationComponent),
   },
-  // Diseño de base de datos para los 4 roles del marketplace.
+  // Diseño de base de datos para los 5 roles del marketplace.
   {
     path: 'base-de-datos',
     loadComponent: () =>

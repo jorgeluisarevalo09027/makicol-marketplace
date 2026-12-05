@@ -17,7 +17,7 @@ import { Component } from '@angular/core';
           </span>
           <h2 class="mk-title">No es una idea: es un producto funcional</h2>
           <p class="mk-subtitle" style="margin:0 auto;">
-            Makicol ya existe como demo navegable con backend propio desplegado en Azure: cuatro roles,
+            Makicol ya existe como demo navegable con backend propio desplegado en Azure: cinco roles,
             catálogo, pedidos, reseñas, soporte y auditoría. Todo lo de abajo está verificado en el código.
           </p>
         </div>
@@ -33,15 +33,15 @@ import { Component } from '@angular/core';
           }
         </div>
 
-        <!-- Quinto rol (estado objetivo) -->
+        <!-- Quinto rol (desplegado, feature 008) -->
         <div class="mk-card mk-card--accent" style="margin-bottom:2.5rem; border-left-color:var(--mk-green-deep);">
           <div style="display:flex; gap:0.75rem; align-items:flex-start;">
             <span class="mk-badge mk-badge--target" style="flex-shrink:0;">estado objetivo</span>
             <p style="color:var(--mk-ink-soft); font-size:0.88rem; line-height:1.6; margin:0;">
-              <strong>Contenido</strong> es un quinto rol de back-office: administra las historias (hoy a cargo de
-              Soporte) y un nuevo módulo de anuncios (imagen más enlace) que se muestra al comprador en la home.
-              El backend que lo soporta todavía es propuesta, por eso el demo desplegado sigue con cuatro roles y
-              Contenido se presenta como estado objetivo.
+              <strong>Contenido</strong> es el quinto rol, de back-office: administra las historias (antes a cargo de
+              Soporte) y un módulo de anuncios (imagen más enlace) que se muestra al comprador en la home.
+              El backend que lo soporta ya está desplegado (feature 008, BR-17 a BR-19 aplicadas), por eso el demo tiene cinco roles.
+              Fuente: backend <code>Roles.Content</code> y recurso <code>Ad</code>; front <code>libs/roles/content</code>.
             </p>
           </div>
         </div>
@@ -98,7 +98,7 @@ export class ProductComponent {
   roles = [
     { icon: '🛍️', nombre: 'Comprador', desc: 'Explora el catálogo sin cuenta, compra, sigue sus pedidos, reseña y guarda favoritos.' },
     { icon: '🧶', nombre: 'Artesano', desc: 'Publica productos con galería, gestiona su perfil e historia y avanza el estado de sus pedidos.' },
-    { icon: '🎧', nombre: 'Soporte', desc: 'Atiende casos y verifica artesanos. En el estado objetivo deja de gestionar las historias: ese contenido editorial pasa al nuevo rol Contenido.' },
+    { icon: '🎧', nombre: 'Soporte', desc: 'Atiende casos y verifica artesanos. Ya no gestiona las historias: ese contenido editorial lo administra el rol Contenido.' },
     { icon: '🕵️', nombre: 'Auditor', desc: 'Consulta métricas mensuales (GMV, pedidos, casos) y la trazabilidad de cada cambio.' },
   ];
 
@@ -111,7 +111,7 @@ export class ProductComponent {
     'Casos de soporte ligados a pedidos y asignados a agentes',
     'Verificación de artesanos (solo "Verificado" puede publicar)',
     'Auditoría append-only de cada cambio de estado',
-    'Historias editoriales con imágenes para dar identidad (su administración pasa a Contenido en el estado objetivo)',
-    'Autenticación propia (JWT + refresh) con cuatro roles',
+    'Historias editoriales con imágenes para dar identidad (su administración está a cargo del rol Contenido)',
+    'Autenticación propia (JWT + refresh) con cinco roles',
   ];
 }

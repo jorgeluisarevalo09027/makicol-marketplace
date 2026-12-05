@@ -30,6 +30,26 @@ note right of A
   (el registro público solo admite buyer y artisan)
 end note
 
+== Verificación de correo del comprador (estado objetivo: feature 012, BR-25, sin desplegar) ==
+A -> D : Al registrar un comprador guarda el hash de un token\n(24 h, un solo uso) y encola el correo email.verify
+note right of A
+  Hoy el registro NO verifica el correo.
+  El comprador entra con sesión, pero sin verificar
+  no puede pagar (403 en POST /orders, interruptor
+  Auth:RequireVerifiedEmail, apagado hasta tener dominio propio).
+end note
+U -> F : Abre el enlace del correo\n/verify-email?token=...
+F -> A : POST /auth/verify-email (público)
+alt token válido (o cuenta ya verificada)
+  A -> D : Marca EmailVerifiedAt, consume el token\ny encola el correo de bienvenida
+  A --> F : 204
+else token inexistente, vencido o usado
+  A --> F : 400 "El enlace no es válido o venció."
+end
+U -> F : Pide otro enlace
+F -> A : POST /auth/resend-verification (comprador)
+A --> F : 204, o 429 + Retry-After (60 s entre envíos, 5 por día)
+
 == Inicio de sesión ==
 U -> F : Correo y contraseña
 F -> A : POST /auth/login (límite por IP)

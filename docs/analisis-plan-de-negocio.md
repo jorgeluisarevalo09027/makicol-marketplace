@@ -435,7 +435,7 @@ Diagrama: [`diagramas/a1-autenticacion-demo.puml`](diagramas/a1-autenticacion-de
 | Clave de firma simétrica | La misma clave firma y valida; quien la tenga puede emitir tokens | `AuthService.cs`, `Program.cs` |
 | Refresh token en claro en la BD | Se guarda el valor tal cual, no su hash | `AuthCommands.cs` |
 | Sin detección de reutilización | Un refresh revocado solo devuelve 401; no revoca la cadena | `RefreshHandler` |
-| Sin verificación de correo | El registro devuelve sesión sin confirmar el correo | `RegisterHandler` |
+| Sin verificación de correo | El registro devuelve sesión sin confirmar el correo. Actualización 05-dic-2026: `estado objetivo` con la feature 012 (BR-25), sin desplegar | `RegisterHandler` |
 | Sin recuperación de contraseña | No encontré endpoint ni comando en el backend | búsqueda en `Makicol.*` |
 | Sin MFA | No encontré soporte | búsqueda en `Makicol.*` |
 | Sin bloqueo de cuenta | Solo hay límite por IP; no hay bloqueo por usuario | `LoginHandler` |

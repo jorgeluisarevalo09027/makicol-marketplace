@@ -96,7 +96,7 @@ sincronizada**: no duplica el contrato, enlaza al Swagger real y declara reglas 
 - Rutas bajo `/api/...` sin prefijo `makicol` (`[Route("api/orders")]`, `[Route("api/products")]`, `[Route("api/auth")]`).
 - Listados paginados (`PagedResult<T>` con `page`/`pageSize`).
 - Estados como objeto id + nombre, desde tablas de catálogo.
-- Cuatro roles: `buyer`, `artisan`, `support`, `auditor` (`Roles` en `Identity.cs`).
+- Cinco roles: `buyer`, `artisan`, `support`, `auditor` y `content` (`Roles` en `Identity.cs`; `content` desde la feature 008, BR-17).
 - Autenticación: JWT propio (emisor, audiencia, vigencia validados en `Program.cs`), rate limiting por IP en
   `login` y `refresh` (`auth-login`), CORS cerrado por defecto fuera de Development.
 
@@ -236,7 +236,7 @@ Verificación contra el código (29-nov-2026): cada punto coincide con un `Activ
 «mensaje en un caso»**, cuyo handler no registra actividad. Auditor y Contenido no reciben eventos hoy; la campana
 se monta igual en sus paneles para poder sumar eventos después.
 
-Bajo revisión, no incluidos arriba: correo de bienvenida (el registro no verifica el correo, así que podría usarse
+Actualización 05-dic-2026 (`estado objetivo`, feature 012 / BR-25): el correo de bienvenida sale al verificar el correo; el registro de comprador envía antes un enlace de verificación de un solo uso. Código escrito y probado en local, sin desplegar. Texto original: correo de bienvenida (el registro no verifica el correo, así que podría usarse
 para enviar correo a terceros), confirmación al solicitante del caso y avisos al autor de su propia acción.
 
 ### 6.3 Recursos de Azure que se crearían y su costo

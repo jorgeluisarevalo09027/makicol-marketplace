@@ -23,7 +23,7 @@ Cada sección pertenece a uno de los tres momentos del recorrido (regla 7):
 | 4 | Análisis de mercado | Qué buscamos | Tamaño y demanda de la artesanía colombiana; comprador local e internacional. |
 | 5 | Competencia y ventaja | Qué buscamos | Con qué compite Makicol y qué lo diferencia. |
 | 6 | Modelo de negocio | A dónde vamos | Marketplace de dos lados; modelo B directo sin comisión; patrocinio como financiación base. |
-| 7 | Producto y plataforma | Qué tenemos hoy | El demo: cuatro roles, catálogo, pedidos, reseñas, soporte, auditoría. |
+| 7 | Producto y plataforma | Qué tenemos hoy | El demo: cinco roles, catálogo, pedidos, reseñas, soporte, auditoría. |
 | 8 | Marketing y adquisición | A dónde vamos | Cómo llegan compradores y artesanos; captación y retención. |
 | 9 | Operaciones | A dónde vamos | Pagos y envíos (Servientrega), soporte, autenticación (Auth0), simulación en el backend. |
 | 10 | Organización y equipo | Qué buscamos | Roles de las personas, responsabilidades y necesidad de asesoría legal. |

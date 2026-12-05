@@ -76,7 +76,7 @@ export class OperationsComponent {
       icon: '🔐', titulo: 'Identidad',
       texto: 'Se migra la autenticación a un proveedor externo antes del piloto, con MFA para roles sensibles.',
       puntos: [
-        { t: 'Autenticación propia (JWT + refresh), cuatro roles.', hoy: true },
+        { t: 'Autenticación propia (JWT + refresh), cinco roles.', hoy: true },
         { t: 'Migración a Auth0 (por confirmar) antes del piloto.', hoy: false },
         { t: 'MFA obligatorio para soporte y auditor.', hoy: false },
       ],
