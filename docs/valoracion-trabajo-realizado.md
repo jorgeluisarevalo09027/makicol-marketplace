@@ -5,7 +5,7 @@
 > frontend Angular/Nx y propuesta de negocio (este repositorio).
 >
 > **Uso previsto:** insumo cuantitativo para la propuesta de negocio ante inversionistas.
-> **No es** una tasación formal ni una valuación de equity del producto (ver §7).
+> **No es** una tasación formal ni una valuación de equity del producto (ver §8).
 
 ## 1. Resumen ejecutivo
 
@@ -18,6 +18,16 @@
 **Rango recomendado para la propuesta: COP $50 – 95 millones (~USD 16 – 30 K)**
 como *valor de reposición del desarrollo acumulado* (lo que costaría reproducir hoy este
 alcance con talento senior en el mercado colombiano).
+
+**Gastos directos ya pagados (herramientas e infraestructura): USD 238,68 ≈ COP 757.730**
+(TRM 3.174,67; detalle por factura en §7). Son desembolsos reales, distintos del valor de
+reposición del trabajo, por lo que se suman aparte:
+
+| Concepto | COP |
+|---|---|
+| Valor de reposición del desarrollo (recomendado) | $50 – 95 millones |
+| + Gastos directos pagados (§7) | $0,76 millones |
+| **Inversión total acumulada en el desarrollo** | **≈ $50,8 – 95,8 millones** |
 
 ## 2. Inventario medido del trabajo (19-oct-2026)
 
@@ -124,16 +134,91 @@ Factores que moderan el extremo alto:
 - Fase 11 pendiente: pipeline front, CSP, umbrales de cobertura, reglas ESLint duras.
 - Hallazgos abiertos de seguridad/config (rate limiter por IP, CORS fallback).
 
-## 7. Disclaimers
+## 7. Gastos directos de desarrollo (herramientas e infraestructura)
+
+Desembolsos reales en USD, soportados por 21 documentos de cobro (se conservan fuera del
+repositorio; aquí solo se registran identificador, periodo cubierto y valor). Corte: 11-dic-2026.
+Sin impuestos en ninguna factura (IVA/VAT 0,00). Conversión a COP con la TRM de §4, solo
+referencial: el costo real en pesos depende de la tasa del banco el día de cada cobro.
+
+| Proveedor (empresa emisora) | Para qué se usó | Docs | USD | ≈ COP |
+|---|---|---|---|---|
+| Microsoft Corporation (Azure) | Backend desplegado: líneas facturadas "Compute" y "Databases" | 5 | 41,19 | 130.765 |
+| Amazon Web Services, Inc. (Kiro) | IDE con IA, plan Kiro Pro | 3 | 44,49 | 141.241 |
+| Exafunction, Inc. (Windsurf / Devin) | IA de desarrollo: Windsurf Pro, luego Devin Pro | 6 | 90,00 | 285.720 |
+| Netlify, Inc. | Hosting del prototipo/propuesta (plan Members, 1 miembro) | 7 | 63,00 | 200.004 |
+| **Total** | | **21** | **238,68** | **757.730** |
+
+### 7.1 Azure — Microsoft Corporation (perfil de facturación a nombre del autor)
+
+| Factura | Emitida | Periodo cubierto | USD | Detalle |
+|---|---|---|---|---|
+| G176292195 | 09-ago-2026 | 17-jul → 31-jul-2026 | 0,00 | Sin cargos |
+| G182954625 | 09-sep-2026 | 01-ago → 31-ago-2026 | 5,27 | Compute 5,27 (consumo desde 17-ago) |
+| G189892655 | 09-oct-2026 | 01-sep → 30-sep-2026 | 6,48 | Compute 6,48 |
+| G197937354 | 09-nov-2026 | 01-oct → 31-oct-2026 | 11,65 | Compute 8,72 + Databases 2,93 |
+| G204062888 | 09-dic-2026 | 01-nov → 30-nov-2026 | 17,79 | Compute 12,96 + Databases 4,83 |
+| **Subtotal** | | 17-jul → 30-nov-2026 | **41,19** | |
+
+Se factura por consumo y mes vencido: el consumo de diciembre aún no está facturado.
+
+### 7.2 Kiro — Amazon Web Services, Inc.
+
+| Factura | Emitida | Periodo cubierto | USD | Detalle |
+|---|---|---|---|---|
+| 8DNU0XNU-0001 | 06-oct-2026 | 06-oct → 31-oct-2026 | 16,39 | Kiro Pro, primer periodo (parcial) |
+| 8DNU0XNU-0003 | 18-nov-2026 | 18-nov → 30-nov-2026 | 8,10 | "Remaining time on Kiro Pro" (prorrateo) |
+| 8DNU0XNU-0004 | 01-dic-2026 | 01-dic → 31-dic-2026 | 20,00 | Kiro Pro (per user), mes completo |
+| **Subtotal** | | 06-oct → 31-dic-2026 | **44,49** | |
+
+### 7.3 Windsurf / Devin — Exafunction, Inc.
+
+| Factura | Emitida | Periodo cubierto | USD | Detalle |
+|---|---|---|---|---|
+| B6NXBJWG-0017 | 24-jun-2026 | 24-jun → 24-jul-2026 | 15,00 | Windsurf Pro |
+| B6NXBJWG-0018 | 21-jul-2026 | (sin periodo) | 15,00 | Overage credits (créditos extra) |
+| B6NXBJWG-0019 | 24-jul-2026 | 24-jul → 24-ago-2026 | 15,00 | Devin Pro |
+| B6NXBJWG-0020 | 24-ago-2026 | 24-ago → 24-sep-2026 | 15,00 | Devin Pro |
+| B6NXBJWG-0021 | 24-sep-2026 | 24-sep → 24-oct-2026 | 15,00 | Devin Pro |
+| B6NXBJWG-0022 | 24-oct-2026 | 24-oct → 24-nov-2026 | 15,00 | Devin Pro |
+| **Subtotal** | | 24-jun → 24-nov-2026 | **90,00** | 75,00 de suscripción + 15,00 de créditos extra |
+
+### 7.4 Netlify, Inc.
+
+Plan con un miembro a USD 9,00/mes, cobrado por adelantado el día 17; el consumo (ancho de
+banda, builds, etc.) quedó cubierto por los créditos del plan y no generó cargo adicional.
+
+| Recibo | Pagado | Periodo cubierto | USD |
+|---|---|---|---|
+| NQCMIO-00002 | 17-may-2026 | 16-may → 15-jun-2026 | 9,00 |
+| NQCMIO-00003 | 17-jun-2026 | 16-jun → 15-jul-2026 | 9,00 |
+| NQCMIO-00004 | 17-jul-2026 | 16-jul → 15-ago-2026 | 9,00 |
+| NQCMIO-00005 | 17-ago-2026 | 16-ago → 15-sep-2026 | 9,00 |
+| NQCMIO-00006 | 17-sep-2026 | 16-sep → 15-oct-2026 | 9,00 |
+| NQCMIO-00007 | 17-oct-2026 | 16-oct → 15-nov-2026 | 9,00 |
+| NQCMIO-00008 | 17-nov-2026 | 16-nov → 15-dic-2026 | 9,00 |
+| **Subtotal** | | 16-may → 15-dic-2026 | **63,00** |
+
+El recibo `NQCMIO-00003` llegó dos veces (archivos idénticos) y se contó una sola vez.
+
+### 7.5 Notas
+
+- Kiro y Windsurf/Devin se usaron exclusivamente en el proyecto Makicol; sus cobros se imputan completos.
+- Netlify ya no es destino de despliegue: el frontend productivo va en Azure Static Web Apps;
+  el gasto se conserva porque sostuvo el prototipo durante el desarrollo.
+
+## 8. Disclaimers
 
 - **Valor del trabajo ≠ valor del producto ni de la empresa.** Esto es un piso de inversión
   acumulada (costo de reposición), no una valuación por múltiplos, DCF ni tracción.
+- Los gastos directos de §7 son desembolsos reales y no se mezclan con las horas-equivalente
+  del valor de reposición; se presentan sumados solo como línea aparte en §1.
 - Las horas son **equivalentes de mercado**, no horas cronometradas; el desarrollo real fue
   más rápido por asistencia de IA, lo cual es en sí una ventaja competitiva a comunicar.
-- Las cifras de LOC/archivos son reproducibles (ver §8). Las tarifas citan fuentes públicas
+- Las cifras de LOC/archivos son reproducibles (ver §9). Las tarifas citan fuentes públicas
   con fecha de consulta 19-oct-2026; la TRM varía diariamente.
 
-## 8. Reproducibilidad de las métricas
+## 9. Reproducibilidad de las métricas
 
 Desde la raíz de cada repo (PowerShell):
 

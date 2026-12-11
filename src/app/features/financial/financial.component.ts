@@ -211,6 +211,44 @@ interface Metodo {
             }
           </div>
 
+          <!-- Gastos directos de desarrollo -->
+          <div class="mt-8 mb-3 flex flex-wrap items-center gap-2">
+            <span class="text-xl">🧾</span>
+            <h4 class="text-white text-base sm:text-lg font-semibold">Gastos directos de desarrollo (pagados)</h4>
+          </div>
+          <div class="glass-card rounded-xl p-4 sm:p-6 mb-4">
+            <div class="flex flex-col gap-4">
+              @for (g of gastosDirectos; track g.proveedor) {
+                <div class="border-b border-slate-700/50 pb-4 last:border-0 last:pb-0">
+                  <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                      <div class="text-white text-sm font-semibold">{{ g.proveedor }}</div>
+                      <div class="text-slate-400 text-xs">{{ g.empresa }} · {{ g.uso }}</div>
+                    </div>
+                    <div class="text-amber-500 text-sm font-bold font-mono">USD {{ g.usd }}</div>
+                  </div>
+                  <div class="text-slate-400 text-xs mt-1">Cubre {{ g.periodo }} · {{ g.documentos.length }} documentos</div>
+                  <div class="text-slate-500 text-xs font-mono mt-1 break-words">{{ g.documentos.join(' · ') }}</div>
+                </div>
+              }
+            </div>
+          </div>
+          <div class="glass-card rounded-xl p-4 sm:p-6 flex flex-wrap items-center justify-between gap-3 border border-emerald-500/30">
+            <div>
+              <div class="text-emerald-400 text-sm font-semibold">Total de gastos directos</div>
+              <div class="text-slate-400 text-xs">21 documentos · cubren 16-may → 31-dic-2026 · TRM $3.174,67</div>
+            </div>
+            <div class="text-right">
+              <div class="text-amber-500 text-xl sm:text-2xl font-bold font-mono">USD 238,68</div>
+              <div class="text-slate-300 text-xs font-mono">≈ COP 757.730</div>
+            </div>
+          </div>
+          <p class="text-slate-400 text-xs leading-relaxed mt-3">
+            Inversión total acumulada = valor de reposición (COP 50 – 95 M) + gastos directos (≈ COP 0,76 M)
+            ≈ <span class="text-slate-200 font-semibold">COP 50,8 – 95,8 M</span>. Detalle por factura en
+            <span class="text-slate-300 font-mono">docs/valoracion-trabajo-realizado.md</span> §7.
+          </p>
+
           <!-- Disclaimer -->
           <div class="mt-8 flex flex-wrap items-start gap-3 p-4 sm:p-5 rounded-lg glass-card border border-slate-600/40">
             <span class="text-2xl flex-shrink-0">⚠️</span>
@@ -397,6 +435,41 @@ export class FinancialComponent {
       icon: '📄',
       title: 'Propuesta',
       text: '~8.300 LOC Angular, simulador de costos, diseño de BD iterado, sitio navegable.'
+    },
+  ];
+
+  gastosDirectos = [
+    {
+      proveedor: 'Azure',
+      empresa: 'Microsoft Corporation',
+      uso: 'backend desplegado (Compute y Databases)',
+      usd: '41,19',
+      periodo: '17-jul → 30-nov-2026',
+      documentos: ['G176292195', 'G182954625', 'G189892655', 'G197937354', 'G204062888'],
+    },
+    {
+      proveedor: 'Kiro Pro',
+      empresa: 'Amazon Web Services, Inc.',
+      uso: 'IDE con IA',
+      usd: '44,49',
+      periodo: '06-oct → 31-dic-2026',
+      documentos: ['8DNU0XNU-0001', '8DNU0XNU-0003', '8DNU0XNU-0004'],
+    },
+    {
+      proveedor: 'Windsurf / Devin Pro',
+      empresa: 'Exafunction, Inc.',
+      uso: 'IA de desarrollo (incluye USD 15 de créditos extra)',
+      usd: '90,00',
+      periodo: '24-jun → 24-nov-2026',
+      documentos: ['B6NXBJWG-0017', 'B6NXBJWG-0018', 'B6NXBJWG-0019', 'B6NXBJWG-0020', 'B6NXBJWG-0021', 'B6NXBJWG-0022'],
+    },
+    {
+      proveedor: 'Netlify',
+      empresa: 'Netlify, Inc.',
+      uso: 'hosting del prototipo (plan Members)',
+      usd: '63,00',
+      periodo: '16-may → 15-dic-2026',
+      documentos: ['NQCMIO-00002', 'NQCMIO-00003', 'NQCMIO-00004', 'NQCMIO-00005', 'NQCMIO-00006', 'NQCMIO-00007', 'NQCMIO-00008'],
     },
   ];
 
